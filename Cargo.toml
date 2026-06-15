@@ -1,0 +1,15 @@
+[package]
+name = "candle-hlocvolumes-storage"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+candle-hlocv-storage = { tag = "0.1.0", git = "https://github.com/MyJetTools/candle-hlocv-storage.git" }
+rust-extensions = { tag = "0.1.5", git = "https://github.com/MyJetTools/rust-extensions.git" }
+tokio = { version = "*", features = ["rt", "fs", "sync", "io-util", "macros"] }
+serde = { version = "*", features = ["derive"] }
+serde_yaml = "*"
+
+[dev-dependencies]
+tokio = { version = "*", features = ["full"] }
+tempfile = "*"
