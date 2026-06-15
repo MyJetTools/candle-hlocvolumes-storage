@@ -82,6 +82,12 @@ impl CandleHLOCVolumesWriter {
         })
     }
 
+    /// Returns the list of all instruments that have at least one block in the index.
+    pub async fn get_all_instruments(&self) -> Vec<String> {
+        let inner = self.inner.lock().await;
+        inner.index.get_all_instruments()
+    }
+
     // --- Minute ---
 
     pub async fn write_minute_candle(
@@ -715,5 +721,33 @@ mod tests {
             panic!("foreign .volumes file must be rejected");
         };
         assert_eq!(err.kind(), std::io::ErrorKind::InvalidData);
+    }
+
+    #[tokio::test]
+    async fn lists_all_instruments_without_duplicates() {
+        let dir = tempfile::tempdir().unwrap();
+        let writer = CandleHLOCVolumesWriter::open(dir.path().join("last"))
+            .await
+            .unwrap();
+
+        assert!(writer.get_all_instruments().await.is_empty());
+
+        writer
+            .write_minute_candle("BTCUSDT", 2026, IntervalKey::from_i64(202606121200), candle(1.0, 1, levels()))
+            .await
+            .unwrap();
+        writer
+            .write_day_candle("ETHUSDT", 2026, IntervalKey::from_i64(20260612), candle(2.0, 2, Vec::new()))
+            .await
+            .unwrap();
+        // same instrument, a second block (another year) must not duplicate the entry
+        writer
+            .write_minute_candle("BTCUSDT", 2025, IntervalKey::from_i64(202512311200), candle(3.0, 3, levels()))
+            .await
+            .unwrap();
+
+        let mut instruments = writer.get_all_instruments().await;
+        instruments.sort();
+        assert_eq!(instruments, vec!["BTCUSDT".to_string(), "ETHUSDT".to_string()]);
     }
 }

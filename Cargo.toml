@@ -9,6 +9,7 @@ rust-extensions = { tag = "0.1.5", git = "https://github.com/MyJetTools/rust-ext
 tokio = { version = "*", features = ["rt", "fs", "sync", "io-util", "macros"] }
 serde = { version = "*", features = ["derive"] }
 serde_yaml = "*"
+ahash = "*"
 
 [dev-dependencies]
 tokio = { version = "*", features = ["full"] }

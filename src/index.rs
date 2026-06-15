@@ -1,5 +1,6 @@
-use std::collections::HashMap;
 use std::path::Path;
+
+use ahash::AHashMap;
 
 use serde::{Deserialize, Serialize};
 use tokio::io::AsyncWriteExt;
@@ -41,7 +42,7 @@ struct IndexFileContent {
 #[derive(Default)]
 pub struct FileIndex {
     items: Vec<IndexEntry>,
-    lookup: HashMap<String, HashMap<(CandleType, u16), u64>>,
+    lookup: AHashMap<String, AHashMap<(CandleType, u16), u64>>,
 }
 
 impl FileIndex {
@@ -85,6 +86,10 @@ impl FileIndex {
         drop(file);
 
         tokio::fs::rename(&tmp_path, path).await
+    }
+
+    pub fn get_all_instruments(&self) -> Vec<String> {
+        self.lookup.keys().cloned().collect()
     }
 
     pub fn get(&self, instrument_id: &str, candle_type: CandleType, year: u16) -> Option<u64> {
